@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080c1c">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Mystery Word : 4 indices, 1 mot à deviner. Un jeu de mots rapide et addictif, sur ordinateur, mobile et tablette.">
+  <title>Mystery Word — 4 indices, 1 mot</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23101633'/%3E%3Ctext x='32' y='47' font-size='44' font-weight='700' text-anchor='middle' fill='%236ee7ff' font-family='Arial'%3E%3F%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true">
+    <span class="orb orb--1"></span>
+    <span class="orb orb--2"></span>
+    <span class="orb orb--3"></span>
+  </div>
+
+  <noscript>
+    <p class="noscript">Active JavaScript dans ton navigateur pour jouer à Mystery Word.</p>
+  </noscript>
+
+  <div class="app">
+    <!-- ===================== ACCUEIL ===================== -->
+    <section id="screen-home" class="screen screen--home" aria-labelledby="logo">
+      <header class="home-hero">
+        <div class="home-hero__top">
+          <p class="eyebrow">4 indices · 1 mot</p>
+          <button class="icon-btn" type="button" data-sound-toggle aria-label="Couper le son" aria-pressed="false">🔊</button>
+        </div>
+        <h1 id="logo" class="logo">Mystery<span>Word</span></h1>
+        <p class="tagline">Trois secondes pour comprendre, quarante-cinq pour trouver.</p>
+      </header>
+
+      <div class="mode-grid">
+        <button id="btn-quick" class="mode-card mode-card--quick" type="button">
+          <span class="mode-icon" aria-hidden="true">⚡</span>
+          <span class="mode-body">
+            <span class="mode-title">Partie rapide</span>
+            <span class="mode-desc">10 manches · 45 s chacune</span>
+            <span class="mode-meta" id="quick-meta">Meilleur score : —</span>
+          </span>
+          <span class="mode-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <button id="btn-daily" class="mode-card mode-card--daily" type="button">
+          <span class="mode-icon" aria-hidden="true">📅</span>
+          <span class="mode-body">
+            <span class="mode-title">Défi du jour</span>
+            <span class="mode-desc">La même grille pour tout le monde</span>
+            <span class="mode-meta" id="daily-meta">Pas encore joué aujourd'hui</span>
+          </span>
+          <span class="mode-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <dl class="stats-grid" aria-label="Tes statistiques">
+        <div class="stat">
+          <dt>Meilleur score</dt>
+          <dd id="stat-best">0</dd>
+        </div>
+        <div class="stat">
+          <dt>Meilleure série</dt>
+          <dd id="stat-streak">0</dd>
+        </div>
+        <div class="stat">
+          <dt>Parties jouées</dt>
+          <dd id="stat-games">0</dd>
+        </div>
+        <div class="stat">
+          <dt>Réussite</dt>
+          <dd id="stat-rate">—</dd>
+        </div>
+      </dl>
+
+      <p class="home-foot">
+        Tape ta réponse, puis valide avec <kbd>Entrée</kbd>. Sur mobile, utilise le clavier visuel ou celui de ton appareil.
+      </p>
+    </section>
+
+    <!-- ===================== JEU ===================== -->
+    <section id="screen-game" class="screen screen--game" aria-label="Partie en cours" hidden>
+      <header class="game-top">
+        <button id="btn-home" class="ghost-btn" type="button" aria-label="Retour à l'accueil">
+          <span aria-hidden="true">←</span> Accueil
+        </button>
+        <span id="game-mode" class="mode-pill">Partie rapide</span>
+        <div class="score-box" aria-live="polite">
+          <span>Score</span>
+          <strong id="game-score">0</strong>
+        </div>
+      </header>
+
+      <div class="hud">
+        <span id="round-label" class="hud-item">Manche 1/10</span>
+        <span id="streak-label" class="hud-item hud-item--streak" hidden>🔥 Série x2</span>
+        <span id="time-label" class="hud-item hud-item--time">45 s</span>
+      </div>
+
+      <div id="timer" class="timer" role="progressbar" aria-label="Temps restant" aria-valuemin="0" aria-valuemax="45" aria-valuenow="45">
+        <div id="timer-fill" class="timer__fill"></div>
+      </div>
+
+      <article id="play-card" class="card" aria-labelledby="card-heading">
+        <h2 id="card-heading" class="sr-only">Retrouve le mot caché derrière ces quatre indices</h2>
+        <div id="clues" class="clues"></div>
+        <p id="hint" class="hint" hidden></p>
+
+        <div class="answer-zone">
+          <div id="slots" class="slots" aria-hidden="true"></div>
+          <input
+            id="answer-input"
+            class="answer-input"
+            type="text"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            enterkeyhint="done"
+            aria-label="Ta réponse"
+            maxlength="16"
+          >
+        </div>
+
+        <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+
+        <div class="actions">
+          <button id="btn-hint" class="action-btn" type="button">
+            <span aria-hidden="true">💡</span> Indice <span class="action-cost">-25</span>
+          </button>
+          <button id="btn-reveal" class="action-btn" type="button">
+            <span class="action-glyph" aria-hidden="true">A</span> Lettre <span class="action-cost">-15</span>
+          </button>
+          <button id="btn-pass" class="action-btn action-btn--ghost" type="button">
+            <span aria-hidden="true">⏭</span> Passer
+          </button>
+        </div>
+      </article>
+
+      <div class="game-tools">
+        <button id="btn-vk" class="tool-btn" type="button" aria-pressed="false" aria-controls="keyboard-wrap">
+          <span aria-hidden="true">⌨️</span> <span id="btn-vk-label">Clavier visuel</span>
+        </button>
+        <button class="tool-btn" type="button" data-sound-toggle aria-label="Couper le son" aria-pressed="false">
+          <span aria-hidden="true">🔊</span> <span data-sound-label>Son activé</span>
+        </button>
+      </div>
+
+      <div id="keyboard-wrap" class="keyboard-wrap" hidden>
+        <div id="keyboard" class="keyboard" role="group" aria-label="Clavier visuel AZERTY"></div>
+      </div>
+    </section>
+
+    <!-- ===================== RÉCAP ===================== -->
+    <section id="screen-summary" class="screen screen--summary" aria-labelledby="summary-title" hidden>
+      <div class="summary-card">
+        <p id="summary-eyebrow" class="eyebrow">Partie rapide terminée</p>
+        <h2 id="summary-title" class="summary-title">Bien joué !</h2>
+        <p class="summary-score"><strong id="summary-score">0</strong><span>points</span></p>
+        <p id="summary-record" class="summary-record" hidden>🏆 Nouveau record personnel !</p>
+
+        <div class="summary-stats">
+          <div>
+            <span>Bonnes réponses</span>
+            <strong id="summary-correct">0/10</strong>
+          </div>
+          <div>
+            <span>Meilleure série</span>
+            <strong id="summary-streak">0</strong>
+          </div>
+          <div>
+            <span>Meilleur score</span>
+            <strong id="summary-best">0</strong>
+          </div>
+        </div>
+
+        <h3 class="recap-title">Récapitulatif</h3>
+        <ol id="summary-recap" class="recap" aria-label="Récapitulatif des manches"></ol>
+
+        <div class="summary-actions">
+          <button id="btn-replay" class="btn btn--primary" type="button">Rejouer</button>
+          <button id="btn-summary-home" class="btn btn--ghost" type="button">Accueil</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+  <script src="data.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
